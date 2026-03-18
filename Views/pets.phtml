@@ -1,0 +1,33 @@
+<?php require(__DIR__ . '/template/header.phtml'); ?>
+
+    <div class="container">
+        <div class="row">
+
+            <?php if (empty($view->petsDataSet)): ?>
+                <div class="col-xs-12"><p>No pets found.</p></div>
+            <?php else: ?>
+                <?php foreach ($view->petsDataSet as $petData): ?>
+                    <div class="col-md-4 col-sm-6">
+                        <div class="pet-card">
+
+                            <img src="<?= htmlspecialchars($petData->getPhotoUrl()) ?>" class="pet-image" alt="<?= htmlspecialchars($petData->getName()) ?>">
+
+                            <div class="pet-card-body">
+                                <h5 class="pet-title">
+                                    <?= htmlspecialchars($petData->getName()) ?>
+                                    <span class="pet-status pet-status-<?= htmlspecialchars(strtolower($petData->getStatus())) ?>">
+                                    <?= htmlspecialchars($petData->getStatus()) ?>
+                                </span>
+                                </h5>
+
+                                <p class="pet-text"><strong>Species:</strong> <?= htmlspecialchars($petData->getSpecies()) ?></p>
+                                <p class="pet-text"><?= htmlspecialchars($petData->getDescription()) ?></p>
+
+                                <a href="index.php?action=report_sighting&pet_id=<?= $petData->getId() ?>" class="btn btn-info btn-sm">Report Sighting</a>
+
+                            </div> </div> </div> <?php endforeach; ?>
+            <?php endif; ?>
+
+        </div> </div>
+
+<?php require(__DIR__ . '/template/footer.phtml'); ?>

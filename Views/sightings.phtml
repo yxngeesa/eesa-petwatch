@@ -1,0 +1,45 @@
+<?php require(__DIR__ . '/template/header.phtml'); ?>
+
+    <div class="container">
+        <h2>Recent Pet Sightings</h2>
+
+        <?php
+        // Display the button ONLY if the user is logged in
+        if (isset($_SESSION['user_id'])):
+            ?>
+            <p>
+                <a href="index.php?action=report_sighting" class="btn btn-primary">Report a Sighting</a>
+            </p>
+        <?php endif; ?>
+
+        <?php if (empty($view->sightings)): ?>
+            <div class="alert alert-info">
+                No sightings have been reported yet.
+            </div>
+        <?php else: ?>
+            <div class="row">
+                <?php foreach ($view->sightings as $sighting): ?>
+                    <div class="col-md-12">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">
+                                    <strong><?php echo htmlspecialchars($sighting['pet_name']); ?></strong>
+                                    (<?php echo htmlspecialchars($sighting['pet_species']); ?>)
+                                </h3>
+                            </div>
+                            <div class="panel-body">
+                                <p><strong>Reported by:</strong> <?php echo htmlspecialchars($sighting['username']); ?></p>
+                                <p><strong>When:</strong> <?php echo date('F j, Y g:i A', strtotime($sighting['timestamp'])); ?></p>
+                                <p><strong>Description:</strong> <?php echo nl2br(htmlspecialchars($sighting['comment'])); ?></p>
+                                <?php if ($sighting['latitude'] && $sighting['longitude']): ?>
+                                    <p><strong>Location:</strong> <?php echo $sighting['latitude']; ?>, <?php echo $sighting['longitude']; ?></p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+<?php require(__DIR__ . '/template/footer.phtml'); ?>

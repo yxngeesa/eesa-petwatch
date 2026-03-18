@@ -1,0 +1,149 @@
+<?php require('template/header.phtml') ?>
+
+    <div class="hero-section">
+        <h1>Welcome to PetWatch</h1>
+        <p class="lead">Your trusted community for finding and reuniting lost pets</p>
+    </div>
+
+    <div class="row features-section">
+        <div class="col-md-4">
+            <div class="feature-box">
+                <i class="glyphicon glyphicon-search" style="font-size: 48px; color: #667eea;"></i>
+                <h3>Browse Pets</h3>
+                <p>Search through our database of pets looking for their forever homes or waiting to be reunited with their families.</p>
+                <a href="index.php?action=browse_pets" class="btn btn-primary">Browse Now</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                <i class="glyphicon glyphicon-eye-open" style="font-size: 48px; color: #667eea;"></i>
+                <h3>Report Sightings</h3>
+                <p>Help reunite lost pets with their owners by reporting sightings in your area.</p>
+                <a href="index.php?action=sightings" class="btn btn-primary">View Sightings</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-box">
+                <i class="glyphicon glyphicon-heart" style="font-size: 48px; color: #667eea;"></i>
+                <h3>Community Care</h3>
+                <p>Join our caring community dedicated to keeping pets safe and helping them find their way home.</p>
+                <?php if (!isset($_SESSION['user_id'])): ?>
+                    <a href="index.php?action=login" class="btn btn-primary">Join Now</a>
+                <?php else: ?>
+                    <a href="index.php?action=my_pets" class="btn btn-primary">My Dashboard</a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h2>How PetWatch Works</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <h4><span class="badge">1</span> Register Your Pet</h4>
+                <p>Create a profile for your pet with photos and detailed information to help identify them if they ever go missing.</p>
+            </div>
+            <div class="col-md-6">
+                <h4><span class="badge">2</span> Report Lost or Found Pets</h4>
+                <p>Quickly alert the community when a pet goes missing or when you find a lost pet in your area.</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <h4><span class="badge">3</span> Share Sightings</h4>
+                <p>Community members can report sightings with location details to help track down missing pets.</p>
+            </div>
+            <div class="col-md-6">
+                <h4><span class="badge">4</span> Reunite Families</h4>
+                <p>With our community's help, we bring lost pets back home where they belong.</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .hero-section {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .hero-section h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .hero-section .lead {
+            font-size: 1.5em;
+            margin-bottom: 0;
+        }
+
+        .features-section {
+            margin-bottom: 50px;
+        }
+
+        .feature-box {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            height: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .feature-box h3 {
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+
+        .feature-box p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .info-section {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .info-section h2 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+
+        .info-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .info-section .badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-size: 1.2em;
+            margin-right: 10px;
+            padding: 8px 15px;
+        }
+
+        .info-section .row {
+            margin-bottom: 30px;
+        }
+    </style>
+
+<?php require('template/footer.phtml') ?>

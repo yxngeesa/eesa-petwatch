@@ -1,0 +1,506 @@
+<?php require(__DIR__ . '/template/header.phtml'); ?>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        .map-container {
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 300px);
+            min-height: 600px;
+        }
+
+        .pet-list-panel {
+            width: 350px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .pet-list-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .pet-list-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+            border-left-color: #667eea;
+        }
+
+        .pet-list-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-left-color: #764ba2;
+        }
+
+        .pet-list-item h5 {
+            margin: 0 0 5px 0;
+            font-size: 1.1em;
+        }
+
+        .pet-list-item p {
+            margin: 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .pet-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .pet-status-lost {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .pet-status-found {
+            background: #51cf66;
+            color: white;
+        }
+
+        #map {
+            flex: 1;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .sighting-count {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+    </style>
+
+    <div class="container">
+        <h2>Interactive Pet Map</h2>
+        <p>Click on a pet in the list or a marker on the map to see details and sightings.</p>
+
+        <div id="loading" class="loading">
+            <i class="glyphicon glyphicon-refresh glyphicon-spin"></i> Loading pets and sightings...
+        </div>
+
+        <div id="error-container"></div>
+
+        <div class="map-container" style="display: none;">
+            <div class="pet-list-panel">
+                <h4>Missing Pets</h4>
+                <div id="pet-list"></div>
+            </div>
+            <div id="map"></div>
+        </div>
+    </div>
+    <!-- Sighting Report Modal -->
+    <div id="sighting-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 15px; padding: 30px; max-width: 500px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+            <h3 style="margin-top: 0;">Report Pet Sighting</h3>
+            <p id="modal-pet-name" style="color: #667eea; font-weight: 600;"></p>
+
+            <form id="sighting-form">
+                <input type="hidden" id="modal-pet-id" name="pet_id">
+                <input type="hidden" id="csrf-token" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+
+
+                <div class="form-group">
+                    <label for="sighting-comment">Sighting Description *</label>
+                    <textarea
+                        id="sighting-comment"
+                        name="comment"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Where did you see this pet? Describe what you saw..."
+                        required
+                        minlength="10"></textarea>
+                    <small style="color: #666;">Minimum 10 characters</small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="use-current-location" checked>
+                        Use my current location
+                    </label>
+                </div>
+
+                <div id="manual-location" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="sighting-lat">Latitude</label>
+                                <input type="number" id="sighting-lat" name="latitude" class="form-control" step="0.0001" placeholder="50.8198">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="sighting-lng">Longitude</label>
+                                <input type="number" id="sighting-lng" name="longitude" class="form-control" step="0.0001" placeholder="-1.0880">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="form-message" style="display: none; padding: 10px; border-radius: 5px; margin-bottom: 15px;"></div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-default" onclick="petMapInstance.closeSightingForm()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submit-sighting-btn">
+                        <span id="submit-text">Submit Sighting</span>
+                        <span id="submit-loading" style="display: none;">
+                        <i class="glyphicon glyphicon-refresh glyphicon-spin"></i> Submitting...
+                    </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // ========================================
+        // PETMAP CLASS - Object Oriented Approach
+        // ========================================
+
+        class PetMap {
+            constructor() {
+                this.map = null;
+                this.pets = [];
+                this.markers = {};
+                this.userLocation = null;
+
+                this.init();
+            }
+
+            async init() {
+                try {
+                    // Get user's location first
+                    await this.getUserLocation();
+
+                    // Initialize the map
+                    this.initMap();
+
+                    // Load pets data
+                    await this.loadPets();
+
+                    // Hide loading, show map
+                    document.getElementById('loading').style.display = 'none';
+                    document.querySelector('.map-container').style.display = 'flex';
+
+                } catch (error) {
+                    this.showError('Failed to initialize map: ' + error.message);
+                }
+            }
+
+            getUserLocation() {
+                return new Promise((resolve, reject) => {
+                    if (!navigator.geolocation) {
+                        // Default to Portsmouth if geolocation not supported
+                        this.userLocation = [50.8198, -1.0880];
+                        resolve();
+                        return;
+                    }
+
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            this.userLocation = [
+                                position.coords.latitude,
+                                position.coords.longitude
+                            ];
+                            resolve();
+                        },
+                        (error) => {
+                            // Default to Portsmouth on error
+                            console.log('Geolocation error, using Portsmouth as default:', error);
+                            this.userLocation = [50.8198, -1.0880];
+                            resolve();
+                        }
+                    );
+                });
+            }
+
+            initMap() {
+                // Create map centered on user location
+                this.map = L.map('map').setView(this.userLocation, 13);
+
+                // Add OpenStreetMap tiles
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19
+                }).addTo(this.map);
+
+                // Add user location marker
+                L.marker(this.userLocation, {
+                    icon: L.icon({
+                        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+                        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    })
+                }).addTo(this.map).bindPopup('You are here!');
+            }
+
+            async loadPets() {
+                try {
+                    const response = await fetch('api/get_pets_with_sightings.php');
+                    const data = await response.json();
+
+                    if (!data.success) {
+                        throw new Error(data.error || 'Failed to load pets');
+                    }
+
+                    this.pets = data.data;
+                    this.renderPetList();
+                    this.addMarkersToMap();
+
+                } catch (error) {
+                    throw new Error('Failed to load pets: ' + error.message);
+                }
+            }
+
+            renderPetList() {
+                const listContainer = document.getElementById('pet-list');
+                listContainer.innerHTML = '';
+
+                if (this.pets.length === 0) {
+                    listContainer.innerHTML = '<p>No pets with sightings found.</p>';
+                    return;
+                }
+
+                this.pets.forEach(pet => {
+                    const item = document.createElement('div');
+                    item.className = 'pet-list-item';
+                    item.dataset.petId = pet.pet_id;
+
+                    item.innerHTML = `
+                <h5>
+                    ${this.escapeHtml(pet.name)}
+                    <span class="pet-status pet-status-${pet.status}">${pet.status}</span>
+                    <span class="sighting-count">${pet.sighting_count} sighting(s)</span>
+                </h5>
+                <p><strong>${this.escapeHtml(pet.species)}</strong> - ${this.escapeHtml(pet.breed || 'Unknown breed')}</p>
+                <p style="font-size: 0.85em;">Last seen: ${this.formatDate(pet.timestamp)}</p>
+            `;
+
+                    item.addEventListener('click', () => this.selectPet(pet.pet_id));
+
+                    listContainer.appendChild(item);
+                });
+            }
+
+            addMarkersToMap() {
+                this.pets.forEach(pet => {
+                    // Different marker colors for lost vs found
+                    const iconUrl = pet.status === 'lost'
+                        ? 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png'
+                        : 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png';
+
+                    const marker = L.marker([pet.latitude, pet.longitude], {
+                        icon: L.icon({
+                            iconUrl: iconUrl,
+                            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                            iconSize: [25, 41],
+                            iconAnchor: [12, 41],
+                            popupAnchor: [1, -34],
+                            shadowSize: [41, 41]
+                        })
+                    }).addTo(this.map);
+
+                    const popupContent = `
+                <div style="min-width: 200px;">
+                    <h4 style="margin: 0 0 10px 0;">${this.escapeHtml(pet.name)}</h4>
+                    <p><strong>Species:</strong> ${this.escapeHtml(pet.species)}<br>
+                    <strong>Breed:</strong> ${this.escapeHtml(pet.breed || 'Unknown')}<br>
+                    <strong>Status:</strong> <span class="pet-status pet-status-${pet.status}">${pet.status}</span></p>
+                    <p style="font-size: 0.9em;">${this.escapeHtml(pet.description || '')}</p>
+                    <p style="font-size: 0.85em; color: #666;">Last sighting: ${this.formatDate(pet.timestamp)}</p>
+                    ${this.isUserLoggedIn() ? `
+                        <button onclick="petMapInstance.openSightingForm(${pet.pet_id})" class="btn btn-sm btn-primary">
+                            Report Sighting
+                        </button>
+                    ` : '<p style="font-size: 0.85em; color: #999;">Log in to report sightings</p>'}
+                </div>
+            `;
+
+                    marker.bindPopup(popupContent);
+
+                    marker.on('click', () => this.selectPet(pet.pet_id));
+
+                    this.markers[pet.pet_id] = marker;
+                });
+            }
+
+            selectPet(petId) {
+                // Update list item highlighting
+                document.querySelectorAll('.pet-list-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-pet-id="${petId}"]`)?.classList.add('active');
+
+                // Pan and zoom to marker
+                const marker = this.markers[petId];
+                if (marker) {
+                    this.map.setView(marker.getLatLng(), 15, {
+                        animate: true,
+                        duration: 0.5
+                    });
+                    marker.openPopup();
+                }
+            }
+
+            isUserLoggedIn() {
+                // Check if user is logged in (PHP session check)
+                return <?php echo isset($_SESSION['user_id']) ? 'true' : 'false'; ?>;
+            }
+
+            openSightingForm(petId) {
+                const pet = this.pets.find(p => p.pet_id === petId);
+                if (!pet) return;
+
+                // Set modal content
+                document.getElementById('modal-pet-name').textContent = `Reporting sighting for: ${pet.name}`;
+                document.getElementById('modal-pet-id').value = petId;
+
+                // Reset form
+                document.getElementById('sighting-form').reset();
+                document.getElementById('form-message').style.display = 'none';
+
+                // Show modal
+                document.getElementById('sighting-modal').style.display = 'flex';
+            }
+
+            closeSightingForm() {
+                document.getElementById('sighting-modal').style.display = 'none';
+            }
+
+            async submitSighting(formData) {
+                try {
+                    const response = await fetch('api/add_sighting.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.showFormMessage('Sighting reported successfully! Thank you.', 'success');
+
+                        // Reload pets data to show new sighting
+                        setTimeout(() => {
+                            this.closeSightingForm();
+                            this.loadPets();
+                        }, 1500);
+                    } else {
+                        this.showFormMessage(data.error || 'Failed to submit sighting', 'error');
+                    }
+
+                } catch (error) {
+                    this.showFormMessage('Network error. Please try again.', 'error');
+                }
+            }
+
+            showFormMessage(message, type) {
+                const messageDiv = document.getElementById('form-message');
+                messageDiv.textContent = message;
+                messageDiv.style.display = 'block';
+                messageDiv.style.background = type === 'success' ? '#51cf66' : '#ff6b6b';
+                messageDiv.style.color = 'white';
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            formatDate(timestamp) {
+                if (!timestamp) return 'Unknown';
+                const date = new Date(timestamp);
+                return date.toLocaleString();
+            }
+
+            showError(message) {
+                document.getElementById('loading').style.display = 'none';
+                const errorContainer = document.getElementById('error-container');
+                errorContainer.innerHTML = `<div class="error-message">${this.escapeHtml(message)}</div>`;
+            }
+        }
+
+        // Initialize the map when page loads
+        let petMapInstance;
+        document.addEventListener('DOMContentLoaded', () => {
+            petMapInstance = new PetMap();
+        });
+        // Handle location checkbox toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('use-current-location')?.addEventListener('change', function() {
+                document.getElementById('manual-location').style.display = this.checked ? 'none' : 'block';
+            });
+
+            // Handle form submission
+            document.getElementById('sighting-form')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const submitBtn = document.getElementById('submit-sighting-btn');
+                const submitText = document.getElementById('submit-text');
+                const submitLoading = document.getElementById('submit-loading');
+
+                // Disable button during submission
+                submitBtn.disabled = true;
+                submitText.style.display = 'none';
+                submitLoading.style.display = 'inline';
+
+                const formData = new FormData(this);
+
+                // Add current location if checkbox is checked
+                if (document.getElementById('use-current-location').checked) {
+                    if (petMapInstance.userLocation) {
+                        formData.set('latitude', petMapInstance.userLocation[0]);
+                        formData.set('longitude', petMapInstance.userLocation[1]);
+                    }
+                }
+
+                await petMapInstance.submitSighting(formData);
+
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitText.style.display = 'inline';
+                submitLoading.style.display = 'none';
+            });
+        });
+
+    </script>
+
+<?php require(__DIR__ . '/template/footer.phtml'); ?>

@@ -1,0 +1,45 @@
+<?php require(__DIR__ . '/template/header.phtml'); ?>
+
+    <div class="container">
+        <form action="index.php?action=edit_pet" method="post">
+
+            <!-- Hidden field to store the pet's ID for the update query -->
+            <input type="hidden" name="pet_id" value="<?php echo htmlspecialchars($view->petData->getId()); ?>">
+
+            <div class="form-group">
+                <label for="name">Pet Name</label>
+                <input type="text" class="form-control" id="name" name="name" value="<?php echo htmlspecialchars($view->petData->getName()); ?>" required>
+            </div>
+            <div class="form-group">
+                <label for="species">Species</label>
+                <input type="text" class="form-control" id="species" name="species" value="<?php echo htmlspecialchars($view->petData->getSpecies()); ?>" required>
+            </div>
+
+
+            <div class="form-group">
+                <label for="breed">Breed</label>
+                <input type="text" class="form-control" id="breed" name="breed" value="<?php echo htmlspecialchars($view->petData->getBreed()); ?>">
+            </div>
+            <div class="form-group">
+                <label for="color">Color</label>
+                <input type="text" class="form-control" id="color" name="color" value="<?php echo htmlspecialchars($view->petData->getColor()); ?>">
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3"><?php echo htmlspecialchars($view->petData->getDescription()); ?></textarea>
+            </div>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select class="form-control" id="status" name="status">
+                    <option <?php if ($view->petData->getStatus() == 'lost') echo 'selected'; ?>>lost</option>
+                    <option <?php if ($view->petData->getStatus() == 'found') echo 'selected'; ?>>found</option>
+                </select>
+            </div>
+
+
+            <button type="submit" class="btn btn-primary" name="update">Update Pet</button>
+        </form>
+    </div>
+
+<?php require(__DIR__ . '/template/footer.phtml'); ?>
+

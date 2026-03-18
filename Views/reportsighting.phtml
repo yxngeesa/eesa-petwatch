@@ -1,0 +1,55 @@
+<?php require(__DIR__ . '/template/header.phtml'); ?>
+
+    <div class="container">
+        <h2>Report a Pet Sighting</h2>
+
+        <?php
+        if (isset($view->errorMessage)) {
+            echo '<div class="alert alert-danger" role="alert">';
+            echo $view->errorMessage;
+            echo '</div>';
+        }
+        ?>
+
+        <form action="index.php?action=report_sighting" method="post">
+            <div class="form-group">
+                <label for="pet_id">Which pet did you see? *</label>
+                <select class="form-control" id="pet_id" name="pet_id" required>
+                    <option value="">-- Select a pet --</option>
+                    <?php foreach ($view->pets as $pet): ?>
+                        <option value="<?php echo $pet->getId(); ?>" <?php if ($view->selectedPetId == $pet->getId()) echo 'selected'; ?>>
+                            <?php echo htmlspecialchars($pet->getName()) . ' (' . htmlspecialchars($pet->getSpecies()) . ')'; ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="comment">Description *</label>
+                <textarea class="form-control" id="comment" name="comment" rows="4"
+                          placeholder="Please describe where and when you saw this pet..." required></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="latitude">Latitude (optional)</label>
+                        <input type="text" class="form-control" id="latitude" name="latitude"
+                               placeholder="e.g., 50.7969">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="longitude">Longitude (optional)</label>
+                        <input type="text" class="form-control" id="longitude" name="longitude"
+                               placeholder="e.g., -1.0977">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" name="report_sighting">Submit Sighting Report</button>
+            <a href="index.php?action=sightings" class="btn btn-default">Cancel</a>
+        </form>
+    </div>
+
+<?php require(__DIR__ . '/template/footer.phtml'); ?>

@@ -1,0 +1,250 @@
+/* Import modern font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+/* ---------- GLOBAL ---------- */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #333;
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 30px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
+}
+
+/* ---------- HEADERS ---------- */
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.text-muted {
+    color: #5b6eea !important;
+    font-weight: 700;
+    font-size: 2.2em;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(8px);
+}
+
+.navbar-brand {
+    color: #5b6eea !important;
+    font-weight: 700;
+    font-size: 1.4em;
+    transition: all 0.3s ease;
+}
+
+.navbar-brand:hover {
+    color: #764ba2 !important;
+}
+
+.navbar-nav > li > a {
+    color: #555 !important;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.navbar-nav > li > a:hover,
+.navbar-nav > .active > a {
+    color: #fff !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border-radius: 25px;
+    transform: translateY(-2px);
+}
+
+/* ---------- BUTTONS ---------- */
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+    border: none;
+    border-radius: 25px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn-danger:hover {
+    box-shadow: 0 4px 12px rgba(255, 65, 108, 0.4);
+    transform: translateY(-2px);
+}
+
+/* ---------- CARDS / LISTINGS ---------- */
+.card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.15);
+}
+
+.card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 15px 15px 0 0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.card-title {
+    font-weight: 600;
+    font-size: 1.3em;
+    color: #444;
+}
+
+.card-text {
+    color: #666;
+    font-size: 0.95em;
+}
+
+/* ---------- FOOTER ---------- */
+.footer {
+    text-align: center;
+    padding: 20px;
+    color: #fff;
+    margin-top: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px 20px 0 0;
+}
+
+/* ---------- FORMS ---------- */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    padding: 10px 15px;
+    width: 100%;
+    transition: border-color 0.3s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #667eea;
+    outline: none;
+    box-shadow: 0 0 5px rgba(102, 126, 234, 0.5);
+}
+
+/* ---------- TABLES ---------- */
+.table {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.table > thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.table > tbody > tr:hover {
+    background-color: rgba(102, 126, 234, 0.1);
+}
+
+/* ---------- ANIMATIONS ---------- */
+.fade-in {
+    animation: fadeIn 0.6s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+/* ==== Enhancements for PetWatch 2025 ==== */
+
+/* Smooth fade animation */
+.fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Gradient text for titles and logo */
+.gradient-text {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+}
+
+/* Navbar enhancements */
+.navbar-rounded {
+    border-radius: 15px;
+    margin-bottom: 30px;
+    background: rgba(255, 255, 255, 0.95);
+    border: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-default .navbar-nav > li > a {
+    color: #667eea;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.navbar-default .navbar-nav > li > a:hover {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white !important;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+}
+
+/* Glass-card style jumbotron */
+.glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(6px);
+    border-radius: 20px;
+    padding: 40px 20px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Footer */
+.footer {
+    margin-top: 40px;
+    padding: 20px 0;
+    color: #fff;
+    text-align: center;
+    font-weight: 400;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 15px;
+}

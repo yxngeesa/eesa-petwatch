@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><?php echo $view->pageTitle; ?></title>
+
+    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/bootstrap-theme.css" rel="stylesheet">
+
+    <link href="css/my-style.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container fade-in">
+    <div class="header clearfix">
+        <nav class="navbar navbar-default navbar-rounded shadow-lg">
+            <div class="container-fluid">
+                <div class="navbar-header">
+                    <a class="navbar-brand gradient-text" href="index.php?action=home">petWatch</a>
+                </div>
+                <ul class="nav navbar-nav navbar-right">
+                    <li><a href="index.php?action=home">Home</a></li>
+                    <li><a href="index.php?action=browse_pets">Browse Pets</a></li>
+                    <li><a href="index.php?action=search">Search</a></li>
+                    <li><a href="index.php?action=sightings">Sightings</a></li>
+                    <li><a href="index.php?action=map">Pet Map</a></li>
+                    <li role="presentation"><a href="index.php?action=live_search">Live Search</a></li>
+                    <?php
+                    // Check if a user is logged in
+                    if (isset($_SESSION['user_id'])) {
+                        // The 'My Pets' page is visible to the 'admin' role (your Pet Owner/Admin)
+                        if ($_SESSION['role'] === 'admin') {
+                            echo '<li><a href="index.php?action=my_pets">My Pets</a></li>';
+                        }
+
+                        // The 'Report Sighting' page is available to any logged-in user
+                        // This fixes the unparsed button issue on the sightings page's navigation
+                        echo '<li><a href="index.php?action=report_sighting">Report Sighting</a></li>';
+
+                        // Display welcome and logout links
+                        echo '<li><a>Welcome, ' . htmlspecialchars($_SESSION['username']) . '!</a></li>';
+                        echo '<li><a href="index.php?action=logout">Logout</a></li>';
+                    } else {
+                        // Display login link if no user is logged in
+                        echo '<li><a href="index.php?action=login">Login</a></li>';
+                    }
+                    ?>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="jumbotron text-center glass-card">
+            <h1 class="gradient-text"><?php echo $view->pageTitle; ?></h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <main class="col-md-12">
