@@ -2,7 +2,7 @@
 session_start();
 require_once('Models/Database.php');
 
-echo '<h2>Populating database with 50 pets...</h2>';
+echo '<h2>Populating database with more pets...</h2>';
 
 $pets = [
     ['name' => 'Max', 'species' => 'Dog', 'breed' => 'Golden Retriever', 'color' => 'Golden'],
@@ -50,14 +50,12 @@ $pets = [
     ['name' => 'Salem', 'species' => 'Cat', 'breed' => 'Bombay', 'color' => 'Black'],
     ['name' => 'Princess', 'species' => 'Cat', 'breed' => 'Himalayan', 'color' => 'Cream Point'],
     ['name' => 'Smokey', 'species' => 'Cat', 'breed' => 'Russian Blue', 'color' => 'Gray'],
-    ['name' => 'Oscar', 'species' => 'Cat', 'breed' => 'British Shorthair', 'color' => 'Blue-Gray'],
     ['name' => 'Lily', 'species' => 'Dog', 'breed' => 'Maltese', 'color' => 'White'],
     ['name' => 'Zeus', 'species' => 'Dog', 'breed' => 'Great Dane', 'color' => 'Harlequin'],
     ['name' => 'Toby', 'species' => 'Dog', 'breed' => 'Chihuahua', 'color' => 'Fawn'],
     ['name' => 'Penny', 'species' => 'Dog', 'breed' => 'Boston Terrier', 'color' => 'Black and White']
 ];
 
-// Only lowercase 'lost' and 'found' allowed
 $statuses = ['lost', 'found'];
 
 $descriptions = [
@@ -69,32 +67,54 @@ $descriptions = [
 $dbInstance = Database::getInstance();
 $db = $dbInstance->getdbConnection();
 
-$userCount = $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
+try {
+    $userCount = $db->query("SELECT COUNT(*) FROM users")->fetchColumn();
 
-$counter = 1;
-foreach ($pets as $pet) {
-    $photoPath = 'public/images/pets/pet' . $counter . '.jpg';
-    $status = $statuses[array_rand($statuses)];
-    $desc = $descriptions[array_rand($descriptions)] . ' ' . $pet['breed'] . ' with ' . strtolower($pet['color']) . ' fur.';
-    $userId = rand(1, $userCount);
+    if ($userCount == 0) {
+        die("❌ No users found in users table.");
+    }
 
-    $sql = "INSERT INTO pets (name, species, breed, color, photo_url, status, description, date_reported, user_id)
-            VALUES (:name, :species, :breed, :color, :photo_url, :status, :description, date('now'), :user_id)";
+    if (isset($_SERVER['SERVER_NAME']) && $_SERVER['SERVER_NAME'] === 'sledge-revives.poseidon.salford.ac.uk') {
+        $dateFunction = "CURDATE()";
+    } else {
+        $dateFunction = "date('now')";
+    }
 
-    $stmt = $db->prepare($sql);
-    $stmt->execute([
-        ':name' => $pet['name'],
-        ':species' => $pet['species'],
-        ':breed' => $pet['breed'],
-        ':color' => $pet['color'],
-        ':photo_url' => $photoPath,
-        ':status' => $status,
-        ':description' => $desc,
-        ':user_id' => $userId
-    ]);
+    $counter = 1;
 
-    echo "$counter. Added {$pet['name']} ({$pet['species']}) - $status<br>";
-    $counter++;
+    for ($round = 1; $round <= 3; $round++) {
+        foreach ($pets as $pet) {
+            $photoNumber = (($counter - 1) % 49) + 1;
+            $photoPath = 'public/images/pets/pet' . $photoNumber . '.jpg';
+            $status = $statuses[array_rand($statuses)];
+            $desc = $descriptions[array_rand($descriptions)] . ' ' . $pet['breed'] . ' with ' . strtolower($pet['color']) . ' fur.';
+            $userId = rand(1, $userCount);
+            $uniqueName = $pet['name'] . ' ' . $round;
+
+            $sql = "INSERT INTO pets
+                    (name, species, breed, color, photo_url, status, description, date_reported, user_id)
+                    VALUES
+                    (:name, :species, :breed, :color, :photo_url, :status, :description, $dateFunction, :user_id)";
+
+            $stmt = $db->prepare($sql);
+            $stmt->execute([
+                ':name' => $uniqueName,
+                ':species' => $pet['species'],
+                ':breed' => $pet['breed'],
+                ':color' => $pet['color'],
+                ':photo_url' => $photoPath,
+                ':status' => $status,
+                ':description' => $desc,
+                ':user_id' => $userId
+            ]);
+
+            echo $counter . ". Added " . $uniqueName . " (" . $pet['species'] . ") - " . $status . "<br>";
+            $counter++;
+        }
+    }
+
+    echo "<br><strong>✅ Done! Added " . ($counter - 1) . " pets.</strong>";
+
+} catch (PDOException $e) {
+    die("❌ ERROR: " . $e->getMessage());
 }
-
-echo "<br><strong>✅ Done! Added " . ($counter - 1) . " pets to the database.</strong>";

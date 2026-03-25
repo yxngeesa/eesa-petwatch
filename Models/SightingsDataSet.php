@@ -15,8 +15,15 @@ class SightingsDataSet {
      * Add a new sighting to the database
      */
     public function addSighting($petId, $userId, $comment, $latitude = null, $longitude = null) {
+
+        if (isset($_SERVER['SERVER_NAME']) && $_SERVER['SERVER_NAME'] === 'sledge-revives.poseidon.salford.ac.uk') {
+            $timestampFunction = "NOW()";
+        } else {
+            $timestampFunction = "datetime('now')";
+        }
+
         $sqlQuery = "INSERT INTO sightings (pet_id, user_id, comment, latitude, longitude, timestamp) 
-                     VALUES (:pet_id, :user_id, :comment, :latitude, :longitude, datetime('now'))";
+                     VALUES (:pet_id, :user_id, :comment, :latitude, :longitude, $timestampFunction)";
 
         $statement = $this->_dbHandle->prepare($sqlQuery);
         $statement->execute([

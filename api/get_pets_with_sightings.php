@@ -2,34 +2,47 @@
 
 session_start();
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
 
-require_once('../Models/Database.php');
+require_once(__DIR__ . '/../Models/Database.php');
 
 try {
     $dbInstance = Database::getInstance();
     $dbHandle = $dbInstance->getdbConnection();
 
-    // Get pets with their most recent sighting location
-    $sqlQuery = "SELECT DISTINCT 
-                    p.id as pet_id,
-                    p.name,
-                    p.species,
-                    p.breed,
-                    p.color,
-                    p.description,
-                    p.status,
-                    p.photo_url,
-                    s.latitude,
-                    s.longitude,
-                    s.timestamp,
-                    COUNT(DISTINCT s.id) as sighting_count
-                FROM pets p
-                LEFT JOIN sightings s ON p.id = s.pet_id
-                WHERE (p.status = 'lost' OR p.status = 'found')
-                GROUP BY p.id
-                HAVING s.latitude IS NOT NULL AND s.longitude IS NOT NULL
-                ORDER BY s.timestamp DESC";
+    $sqlQuery = "
+        SELECT
+            p.id AS pet_id,
+            p.name,
+            p.species,
+            p.breed,
+            p.color,
+            p.description,
+            p.status,
+            p.photo_url,
+            s.latitude,
+            s.longitude,
+            s.timestamp,
+            counts.sighting_count
+        FROM pets p
+        INNER JOIN (
+            SELECT pet_id, MAX(timestamp) AS latest_timestamp
+            FROM sightings
+            WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+            GROUP BY pet_id
+        ) latest
+            ON latest.pet_id = p.id
+        INNER JOIN sightings s
+            ON s.pet_id = latest.pet_id
+           AND s.timestamp = latest.latest_timestamp
+        INNER JOIN (
+            SELECT pet_id, COUNT(*) AS sighting_count
+            FROM sightings
+            GROUP BY pet_id
+        ) counts
+            ON counts.pet_id = p.id
+        WHERE p.status = 'lost'
+        ORDER BY s.timestamp DESC
+    ";
 
     $statement = $dbHandle->prepare($sqlQuery);
     $statement->execute();
@@ -46,7 +59,6 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Database error occurred',
-        'message' => $e->getMessage() // Remove in production
+        'error' => 'Database error occurred'
     ]);
 }

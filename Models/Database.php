@@ -20,7 +20,7 @@ class Database
      */
     public static function getInstance()
     {
-        if (self::$_dbInstance === null) { // If no instance exists, create one
+        if (self::$_dbInstance === null) {
             self::$_dbInstance = new self();
         }
         return self::$_dbInstance;
@@ -32,11 +32,19 @@ class Database
     private function __construct()
     {
         try {
-            // Create a new PDO connection to the SQLite database file in the project root
-            $this->_dbHandle = new PDO('sqlite:' . __DIR__ . '/../petwatch.sqlite');
+            if (isset($_SERVER['SERVER_NAME']) && $_SERVER['SERVER_NAME'] === 'sledge-revives.poseidon.salford.ac.uk') {
+                $this->_dbHandle = new PDO(
+                    "mysql:host=localhost;dbname=chc200;charset=utf8mb4",
+                    "chc200",
+                    "CMEFSJ289RiTb2n"
+                );
+            } else {
+                $this->_dbHandle = new PDO('sqlite:' . __DIR__ . '/../petwatch.sqlite');
+            }
+
             $this->_dbHandle->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        } catch (PDOException $e) { // Catch any connection errors
-            echo $e->getMessage();
+        } catch (PDOException $e) {
+            die('Database error: ' . $e->getMessage());
         }
     }
 
@@ -48,5 +56,4 @@ class Database
     {
         return $this->_dbHandle;
     }
-
 }

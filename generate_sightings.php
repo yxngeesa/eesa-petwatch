@@ -5,7 +5,7 @@ require_once('Models/Database.php');
 require_once('Models/SightingsDataSet.php');
 
 echo "<h2>Generating Realistic Sightings...</h2>";
-echo "<p>This will create 150 sightings with Portsmouth coordinates.</p>";
+echo "<p>This will create 500 sightings with Portsmouth coordinates.</p>";
 
 $sightingsDataSet = new SightingsDataSet();
 
@@ -35,18 +35,16 @@ $comments = [
 $dbInstance = Database::getInstance();
 $dbHandle = $dbInstance->getdbConnection();
 
-// Get pets
-$sqlQuery = "SELECT id FROM pets LIMIT 50";
+$sqlQuery = "SELECT id FROM pets";
 $statement = $dbHandle->prepare($sqlQuery);
 $statement->execute();
 $pets = $statement->fetchAll(PDO::FETCH_ASSOC);
 
 if (empty($pets)) {
-    die("<p style='color:red;'>❌ No pets found! Run populate_pets.php first.</p>");
+    die("<p style='color:red;'>❌ No pets found! Run seed_pets.php first.</p>");
 }
 
-// Get users
-$sqlQuery = "SELECT id FROM users LIMIT 10";
+$sqlQuery = "SELECT id FROM users";
 $statement = $dbHandle->prepare($sqlQuery);
 $statement->execute();
 $users = $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -58,8 +56,7 @@ if (empty($users)) {
 $sightingsCreated = 0;
 $errors = 0;
 
-// Generate 150 sightings
-for ($i = 0; $i < 150; $i++) {
+for ($i = 0; $i < 500; $i++) {
     $randomPet = $pets[array_rand($pets)];
     $petId = $randomPet['id'];
 
@@ -68,11 +65,9 @@ for ($i = 0; $i < 150; $i++) {
 
     $comment = $comments[array_rand($comments)];
 
-    // Portsmouth coordinates: 50.8198, -1.0880
     $baseLat = 50.8198;
     $baseLng = -1.0880;
 
-    // Add random offset (±0.03 degrees ≈ 3km radius)
     $latitude = $baseLat + (rand(-300, 300) / 10000);
     $longitude = $baseLng + (rand(-300, 300) / 10000);
 
@@ -83,8 +78,8 @@ for ($i = 0; $i < 150; $i++) {
         $sightingsDataSet->addSighting($petId, $userId, $comment, $latitude, $longitude);
         $sightingsCreated++;
 
-        if ($i % 10 == 0) {
-            echo ($i + 1) . ". ✓ Pet ID $petId at ($latitude, $longitude)<br>";
+        if (($i + 1) % 25 == 0) {
+            echo ($i + 1) . ". ✓ Added sighting for Pet ID " . $petId . " at (" . $latitude . ", " . $longitude . ")<br>";
             flush();
         }
     } catch (Exception $e) {
@@ -95,8 +90,10 @@ for ($i = 0; $i < 150; $i++) {
 echo "<br><hr>";
 echo "<h3 style='color:green;'>✅ SUCCESS!</h3>";
 echo "<p>Created <strong>$sightingsCreated</strong> sightings</p>";
+
 if ($errors > 0) {
-    echo "<p style='color:orange;'>⚠️ $errors errors (probably duplicates - that's OK)</p>";
+    echo "<p style='color:orange;'>⚠️ $errors errors occurred while generating sightings.</p>";
 }
+
 echo "<br><a href='index.php' class='btn btn-primary'>Return to Homepage</a>";
 echo " <a href='index.php?action=sightings' class='btn btn-info'>View Sightings</a>";

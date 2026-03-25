@@ -2,37 +2,43 @@
 
     <div class="container">
         <form action="index.php?action=add_pet" method="post">
+            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+
             <div class="form-group">
                 <label for="pet_name">Pet Name</label>
                 <input type="text" class="form-control" id="pet_name" name="pet_name" required>
             </div>
+
             <div class="form-group">
                 <label for="species">Species</label>
                 <input type="text" class="form-control" id="species" name="species" placeholder="e.g., Dog, Cat, Bird" required>
             </div>
+
             <div class="form-group">
                 <label for="breed">Breed</label>
                 <input type="text" class="form-control" id="breed" name="breed">
             </div>
+
             <div class="form-group">
                 <label for="color">Color</label>
                 <input type="text" class="form-control" id="color" name="color">
             </div>
+
             <div class="form-group">
                 <label for="description">Description</label>
                 <textarea class="form-control" id="description" name="description" rows="3"></textarea>
             </div>
+
             <div class="form-group">
                 <label for="status">Status</label>
                 <select class="form-control" id="status" name="status">
-                    <!-- This is the corrected line -->
                     <option>lost</option>
                     <option>found</option>
                 </select>
             </div>
+
             <button type="submit" class="btn btn-primary" name="submit">Add Pet</button>
         </form>
     </div>
 
 <?php require(__DIR__ . '/template/footer.phtml'); ?>
-
